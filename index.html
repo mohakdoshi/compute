@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMPUTE TERMINAL — GPU Compute Commodity Derivatives</title>
+<meta name="description" content="A Bloomberg-style terminal for the compute commodity market: GPU spot prices, indices, observed term structure, derivatives status, equities, DePIN tokens, news and education. Every number carries its source and date.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">Compute Terminal<span class="cursor"></span></span>
+    <span class="sub">GPU compute · commodity derivatives · v1.0</span>
+  </div>
+  <div class="top-right">
+    <span><span class="dot">●</span> STATIC BUILD · DATA AS LABELED</span>
+    <span class="clock" id="clock">--:--:-- UTC</span>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker-wrap" aria-label="market ticker">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- ============ FUNCTION KEYS ============ -->
+<nav class="fkeys" id="fkeys" aria-label="sections">
+  <button class="fkey active" data-tab="mkt"><span class="k">F1</span>OVERVIEW</button>
+  <button class="fkey" data-tab="spot"><span class="k">F2</span>SPOT</button>
+  <button class="fkey" data-tab="idx"><span class="k">F3</span>INDICES</button>
+  <button class="fkey" data-tab="crv"><span class="k">F4</span>CURVE</button>
+  <button class="fkey" data-tab="drv"><span class="k">F5</span>DERIVATIVES</button>
+  <button class="fkey" data-tab="eqt"><span class="k">F6</span>EQUITIES+TOKENS</button>
+  <button class="fkey" data-tab="nws"><span class="k">F7</span>NEWS+VIDEO</button>
+  <button class="fkey" data-tab="edu"><span class="k">F8</span>LEARN</button>
+</nav>
+
+<main>
+
+<!-- ============ F1 OVERVIEW ============ -->
+<section class="tab active" id="tab-mkt">
+  <div class="stats" id="ov-stats"></div>
+  <div class="grid">
+    <div class="panel col-7">
+      <div class="panel-hd"><h2>H100 rental — the round trip</h2><span class="hint">sourced observations 2023 → 2026 · USD/GPU-hr</span></div>
+      <div class="panel-bd">
+        <div class="chartbox tall"><canvas id="ch-h100"></canvas></div>
+        <div class="chart-note" id="ch-h100-note"></div>
+      </div>
+    </div>
+    <div class="panel col-5">
+      <div class="panel-hd"><h2>Derivatives status</h2><span class="hint">as of 2026-07-09</span></div>
+      <div class="panel-bd flush" id="ov-derivs"></div>
+    </div>
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>Macro board</h2><span class="hint">demand proxies · every figure sourced</span></div>
+      <div class="panel-bd flush"><table id="macro-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F2 SPOT ============ -->
+<section class="tab" id="tab-spot">
+  <div class="grid">
+    <div class="panel col-12">
+      <div class="panel-hd">
+        <h2>Spot board — USD per GPU-hour</h2>
+        <span class="badge snap">SNAPSHOT</span>
+        <button class="btn" id="vast-live-btn" title="Attempts a client-side fetch of Vast.ai public offers. May be blocked by CORS; the board never mixes failed fetches into snapshot data.">TRY LIVE VAST.AI</button>
+        <span class="hint">on-demand unless noted · click any source chip to verify</span>
+      </div>
+      <div class="panel-bd flush"><table id="spot-table"></table></div>
+      <div class="chart-note" style="padding:8px 12px" id="vast-live-note"></div>
+    </div>
+    <div class="panel col-7">
+      <div class="panel-hd"><h2>Reserved / auction clears</h2><span class="hint">Compute Exchange · March 2026</span></div>
+      <div class="panel-bd flush"><table id="reserved-table"></table></div>
+    </div>
+    <div class="panel col-5">
+      <div class="panel-hd"><h2>Used hardware — H100 per card</h2><span class="hint">secondary market · Q1 2026</span></div>
+      <div class="panel-bd flush"><table id="used-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F3 INDICES ============ -->
+<section class="tab" id="tab-idx">
+  <div class="grid">
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>Benchmark indices</h2><span class="hint">the price-truth layer · live values are Bloomberg-distributed (paywalled); prints below are publicly disclosed</span></div>
+      <div class="panel-bd flush"><table id="idx-table"></table></div>
+    </div>
+    <div class="panel col-6">
+      <div class="panel-hd"><h2>SDB200RT — 2026 prints</h2><span class="hint">Silicon Data B200 index</span></div>
+      <div class="panel-bd"><div class="chartbox"><canvas id="ch-b200"></canvas></div></div>
+    </div>
+    <div class="panel col-6">
+      <div class="panel-hd"><h2>H100 1-yr contract vs SDH100RT</h2><span class="hint">term vs on-demand — the decoupling</span></div>
+      <div class="panel-bd"><div class="chartbox"><canvas id="ch-decouple"></canvas></div></div>
+    </div>
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>Memory — the parallel squeeze</h2><span class="hint">TrendForce press releases (free tier)</span></div>
+      <div class="panel-bd flush"><table id="dram-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F4 CURVE ============ -->
+<section class="tab" id="tab-crv">
+  <div class="grid">
+    <div class="panel col-8">
+      <div class="panel-hd"><h2>Observed H100 term structure</h2><span class="badge snap">SNAPSHOT</span><span class="hint">points, not a curve — none is published yet</span></div>
+      <div class="panel-bd">
+        <div class="chartbox tall"><canvas id="ch-term"></canvas></div>
+        <div class="chart-note">No exchange or index provider has published an official GPU forward curve. These are observed market points across tenors and venue types — the raw material a real curve will be built from. The spread between them (spot vs on-demand vs 1-yr vs reserved) is the basis structure a desk would trade.</div>
+      </div>
+    </div>
+    <div class="panel col-4">
+      <div class="panel-hd"><h2>Curve-shape watch</h2></div>
+      <div class="panel-bd edu">
+        <p style="margin-bottom:10px"><b style="color:var(--amber)">Contango or backwardation?</b> Unresolved. GPU carry costs (depreciation, power, financing) and obsolescence argue for <b>backwardation</b>; the 2026 scarcity pushed near-term contract rates <b>up 40%</b> instead, while on-demand spot softened — a decoupling that maps cleanly to neither.</p>
+        <p style="margin-bottom:10px">Watch three prints to settle it: the first CME/ICE listed months, Silicon Data's forward-curve publication cadence, and 1-yr vs 4-yr renewal spreads reported by SemiAnalysis.</p>
+        <p class="chart-note">The honest position for now: the curve is unobservable, and anyone quoting "the GPU curve is in contango" is extrapolating from decoupled tenors.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F5 DERIVATIVES ============ -->
+<section class="tab" id="tab-drv">
+  <div class="grid">
+    <div class="panel col-7">
+      <div class="panel-hd"><h2>Instrument status board</h2><span class="hint">every stage claim links to its source</span></div>
+      <div class="panel-bd flush" id="drv-board"></div>
+    </div>
+    <div class="panel col-5">
+      <div class="panel-hd"><h2>Market timeline</h2><span class="hint">verified dates only</span></div>
+      <div class="panel-bd flush"><ul class="tl" id="drv-timeline"></ul></div>
+    </div>
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>Benchmark design — the LIBOR/SOFR split</h2></div>
+      <div class="panel-bd edu">
+        <p style="margin-bottom:8px"><b style="color:var(--amber)">Silicon Data (CME partner)</b> aggregates ~150k daily pricing records across platforms and normalizes them to a base H100 case — breadth-first, listing-flavored, closer in category to a survey benchmark (LIBOR-like), with one historical restatement (Dec 2025) on record.</p>
+        <p style="margin-bottom:8px"><b style="color:var(--amber)">Ornn (ICE partner)</b> builds OCPI only from printed transactions — executed trades — the SOFR-style answer to manipulation risk, newer and thinner but structurally cleaner. It already resolves Kalshi's live H100 markets and settled the Polymarket block trade.</p>
+        <p class="chart-note">Neither exchange has published full settlement methodology (sampling windows, qualifying-transaction rules, thin-day handling). Until they do, index governance is the soft underbelly of the entire complex.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F6 EQUITIES + TOKENS ============ -->
+<section class="tab" id="tab-eqt">
+  <div class="grid">
+    <div class="panel col-5">
+      <div class="panel-hd"><h2>DePIN tokens</h2><span class="badge live" id="tok-badge">LIVE · CoinGecko</span>
+        <button class="btn" id="tok-refresh">REFRESH</button></div>
+      <div class="panel-bd flush"><table id="tok-table"></table></div>
+      <div class="chart-note" style="padding:8px 12px">Fetched client-side from CoinGecko's free API (keyless, CORS-open). Rate limit ~10–30 calls/min — cached per session.</div>
+    </div>
+    <div class="panel col-7">
+      <div class="panel-hd"><h2>Compute-complex equity watchlist</h2>
+        <button class="btn" id="eq-refresh" title="Attempts Stooq quotes via a public CORS proxy. If the proxy is down, tickers link out to Stooq.">TRY LIVE QUOTES</button>
+        <span class="hint">one correlated AI-capex bet in five costumes — size accordingly</span></div>
+      <div class="panel-bd flush"><table id="eq-table"></table></div>
+      <div class="chart-note" style="padding:8px 12px" id="eq-note">Quotes attempt Stooq CSV via allorigins proxy — an unofficial free path that can fail. On failure each ticker links to its Stooq page; nothing is faked.</div>
+    </div>
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>2026 hyperscaler capex guidance</h2><span class="hint">USD billions · guidance midpoints</span></div>
+      <div class="panel-bd"><div class="chartbox"><canvas id="ch-capex"></canvas></div>
+      <div class="chart-note" id="ch-capex-note"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F7 NEWS + VIDEO ============ -->
+<section class="tab" id="tab-nws">
+  <div class="grid">
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>Live feeds</h2><span class="badge live">LIVE · RSS</span><span class="hint">via rss2json (free tier, 10k req/day) — refreshed on open</span></div>
+      <div class="feed-controls" id="feed-controls"></div>
+      <div id="feed-out"><div class="loading">Select a feed…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F8 LEARN ============ -->
+<section class="tab" id="tab-edu">
+  <div class="grid">
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>The market in one paragraph</h2></div>
+      <div class="panel-bd edu">
+        <p>Compute — rented GPU processing — is being turned into a traded commodity. Two exchanges (CME × Silicon Data, ICE × Ornn) announced cash-settled GPU futures within a week of each other in May 2026; both remain pending regulatory review, so <b>no cleared compute future trades yet</b>. Around them, a full stack already operates: Ornn's bilateral swaps under a de minimis exemption, Kalshi's live H100 event markets, a Polymarket institutional block trade settled against OCPI, Architect AX's planned GPU/DRAM perpetuals, physical auction and order-book venues (Compute Exchange, SF Compute), and DePIN token networks. The volatility justifying all of it is real — B200 index +24% in a quarter, 1-yr H100 contracts +40% in five months, DRAM contract prices nearly doubling QoQ — and the thing to watch next is the first published contract spec, because that is the moment the direct instrument becomes tradeable.</p>
+      </div>
+    </div>
+    <div class="panel col-6">
+      <div class="panel-hd"><h2>Glossary</h2></div>
+      <div class="panel-bd flush edu"><dl class="glos" id="glossary"></dl></div>
+    </div>
+    <div class="panel col-6">
+      <div class="panel-hd"><h2>The nine missing pieces</h2><span class="hint">each gap is a risk and a business</span></div>
+      <div class="panel-bd flush edu"><dl class="glos mp" id="missing"></dl></div>
+    </div>
+    <div class="panel col-12">
+      <div class="panel-hd"><h2>People to track</h2></div>
+      <div class="panel-bd flush edu"><dl class="glos" id="people"></dl></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <b>Provenance & honesty.</b> Every figure on this terminal is either <b>LIVE</b> (fetched client-side at view time from a named free API — CoinGecko, RSS via rss2json, optional Vast.ai/Stooq) or a <b>SNAPSHOT</b> carrying its as-of date and a link to the primary source. Bloomberg-distributed index values (SDH100RT, SDB200RT, OCPI) are paywalled; only publicly disclosed prints are shown. CME and ICE compute futures are <b>pending regulatory review and are not trading</b> — nothing here presents them as live instruments.
+  <br><br>
+  <b>Disclaimer.</b> Educational reference, not investment advice. Data can be revised by its sources; verify against the linked original before relying on any figure. Built as a static site — no backend, no tracking, no keys.
+  <br><br>
+  <span class="kbd">1</span>–<span class="kbd">8</span> switch tabs · hover ticker to pause · source chips open the original document.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
